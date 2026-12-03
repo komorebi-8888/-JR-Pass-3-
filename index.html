@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>แผนที่รูทเดินทางจากที่พักโตเกียว &amp; เส้นทางใช้ JR TOKYO Wide Pass (3 วัน)</title>
+  <title>เส้นทางโตเกียว &amp; JR TOKYO Wide Pass 3 วัน · JAPAN WINTER TRIP 2027</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F4F7FB;
+      background-color: #F8FAFC;
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
@@ -20,538 +20,1163 @@
       font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
       font-variant-numeric: tabular-nums;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+
+    /* Editorial Transit Line Transitions */
+    .transit-group {
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .transit-group.dimmed {
+      opacity: 0.16;
+      filter: grayscale(40%);
     }
-    /* SVG Route Highlight Transitions */
-    .svg-route-group {
-      transition: opacity 0.25s ease, filter 0.25s ease;
-    }
-    .svg-route-group.dimmed {
-      opacity: 0.14;
-    }
-    .svg-route-group.highlighted {
+    .transit-group.active-route {
       opacity: 1;
+      filter: none;
     }
-    @keyframes dashFlow {
-      to {
-        stroke-dashoffset: -24;
-      }
+
+    /* Station Node Hover & Click Feedback */
+    .station-hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease;
     }
-    .animated-dash {
-      animation: dashFlow 1.2s linear infinite;
+    .station-hotspot:hover .station-ring {
+      stroke-width: 5;
+    }
+
+    /* Walking Track Animated Dots */
+    @keyframes walkPulse {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .walk-track-anim {
+      animation: walkPulse 1.4s linear infinite;
+    }
+
+    /* Subtle Hub Halo */
+    @keyframes hubHalo {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(1.16); opacity: 0.15; }
+    }
+    .hub-pulse {
+      transform-origin: 455px 285px;
+      animation: hubHalo 3s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for SVG on small mobile */
+    .map-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .map-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .map-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 1) Header Banner -->
-  <header class="bg-gradient-to-r from-[#1B365D] to-[#2C5E8A] text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-6 sm:py-7">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <div class="font-num text-[11px] font-bold uppercase tracking-[0.12em] text-[#93C5FD] mb-1">
-            TOKYO TRANSIT &amp; JR PASS ROUTE MAP · FEB 27 – MAR 3, 2027
-          </div>
-          <h1 class="text-xl sm:text-2xl md:text-[26px] font-bold tracking-tight leading-snug text-white">
-            แผนที่รูทเดินทางจากที่พักโตเกียว &amp; เส้นทางใช้ JR Pass (3 วัน)
-          </h1>
-          <p class="text-xs sm:text-sm text-[#E2E8F0] mt-1.5 leading-relaxed">
-            ที่พัก: <strong class="font-num text-white">Kimiko Jujo House (Kita City, Tokyo)</strong> &nbsp;|&nbsp; เปิดใช้ <strong class="font-num text-white">JR TOKYO Wide Pass</strong> 3 วันต่อเนื่อง: <strong>28 ก.พ. – 2 มี.ค. 2027</strong>
-          </p>
-        </div>
+  <!-- 1) EDITORIAL TOP HEADER -->
+  <header class="bg-[#0F172A] text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Back to Main Plan Button -->
+        <a href="https://komorebi-8888.github.io/JAPAN-WINTER-TRIP-2027/"
+           class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          <span>← กลับหน้าแพลนหลัก</span>
+        </a>
 
-        <!-- Compact Pill Badge -->
-        <div class="self-start md:self-center shrink-0">
-          <span class="inline-flex items-center gap-1.5 bg-[#10B981]/20 border border-[#34D399]/50 text-[#ECFDF5] text-xs sm:text-[13px] font-bold px-3.5 py-2 rounded-full shadow-sm">
-            <i data-lucide="ticket" class="w-4 h-4 text-[#34D399]"></i>
-            <span class="font-num">JR Pass ฿2,886/คน · ใช้ฟรี 100% ตลอด 3 วัน</span>
-          </span>
+        <!-- Accommodation Pill -->
+        <div class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+          <span class="font-num">Kimiko Jujo House (27 ก.พ. – 3 มี.ค. 2027)</span>
         </div>
       </div>
 
-      <!-- 2) Interactive Filter Tabs -->
-      <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-5 pt-3 border-t border-white/15" aria-label="ตัวกรองเส้นทาง">
-        <button type="button" data-route="all" class="route-tab active shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold bg-white text-[#1B365D] shadow-sm transition">
-          <i data-lucide="map" class="w-3.5 h-3.5"></i>
-          <span>ภาพรวมทุกเส้นทาง</span>
-        </button>
-        <button type="button" data-route="hub" class="route-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-[#E2E8F0] hover:bg-white/15 transition">
-          <i data-lucide="home" class="w-3.5 h-3.5"></i>
-          <span>รอบที่พัก Kimiko Jujo House</span>
-        </button>
-        <button type="button" data-route="day4" class="route-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-[#E2E8F0] hover:bg-white/15 transition">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7] ring-2 ring-white/50"></span>
-          <span>Day 4 (28 ก.พ.) · GALA Yuzawa</span>
-        </button>
-        <button type="button" data-route="day5" class="route-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-[#E2E8F0] hover:bg-white/15 transition">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#059669] ring-2 ring-white/50"></span>
-          <span>Day 5 (1 มี.ค.) · Mt. Fuji</span>
-        </button>
-        <button type="button" data-route="day6" class="route-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-[#E2E8F0] hover:bg-white/15 transition">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#EA580C] ring-2 ring-white/50"></span>
-          <span>Day 6 (2 มี.ค.) · Disneyland</span>
-        </button>
-      </nav>
+      <div class="mt-3.5 flex flex-col md:flex-row md:items-end md:justify-between gap-2">
+        <div>
+          <div class="font-num text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-400">
+            TOKYO RAIL &amp; JR PASS TRANSIT GUIDE · KANTO REGION
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-[28px] font-extrabold tracking-tight text-white mt-0.5 leading-snug">
+            เส้นทางโตเกียว &amp; JR TOKYO Wide Pass 3 วัน
+          </h1>
+        </div>
+        <div class="text-xs text-slate-300 font-medium">
+          เปิดใช้ Pass ต่อเนื่อง <strong class="text-white font-num">28 ก.พ. – 2 มี.ค. 2027</strong> (Day 4 – Day 6)
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
 
-    <!-- 3) Visual SVG Route Map Card -->
-    <section class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-      <!-- Map Legend Header -->
-      <div class="px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <i data-lucide="git-branch" class="w-4 h-4 text-[#1B365D]"></i>
-          <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">ผังเส้นทางรถไฟจาก Kimiko Jujo House (Kanto Rail Schematic)</h2>
+    <!-- 2) NEIGHBORHOOD WALKING HUB (KIMIKO JUJO HOUSE 3-COLUMN VISUAL TRACK) -->
+    <section aria-labelledby="walking-hub-title" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-[#0F172A] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="compass" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <div>
+            <h2 id="walking-hub-title" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+              ผังการเดินเท้ารอบที่พัก Kimiko Jujo House (เลือกขึ้น 2 สถานี JR ตามทิศทาง)
+            </h2>
+            <p class="text-xs text-slate-500">
+              ทำเล Kita City เดินถึงสถานีรถไฟ JR หลักทั้งฝั่งตะวันตกและตะวันออกใน 2–5 นาที ไม่ต้องต่อรถไฟใต้ดินในเมือง
+            </p>
+          </div>
         </div>
-        <!-- Color Legend -->
-        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#475569]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-[#0284C7]"></span>Day 4 GALA (Pass 1/3)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-[#059669]"></span>Day 5 ฟูจิ (Pass 2/3)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-[#EA580C]"></span>Day 6 Disney (Pass 3/3)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-[#64748B]"></span>Day 3 &amp; 7 (IC Card)</span>
+        <span class="font-num text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full">
+          รัศมีเดินเท้า 2–5 นาที
+        </span>
+      </div>
+
+      <!-- 3-Column Visual Walking Track -->
+      <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+        <!-- Left Station: JR Jujo [JA] -->
+        <div class="lg:col-span-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 relative">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 font-num text-xs font-extrabold text-emerald-800">
+              <span class="px-2 py-0.5 rounded-md bg-[#10B981] text-white text-[11px]">JA</span>
+              <span>JR Jujo Station</span>
+            </span>
+            <span class="font-num text-xs font-bold bg-white border border-emerald-200 text-emerald-700 px-2.5 py-0.5 rounded-full shadow-2xs">
+              เดิน 2–5 นาที
+            </span>
+          </div>
+          <div class="mt-1.5 text-xs font-bold text-[#10B981] font-num">สาย JR Saikyo Line (สีเขียวมรกต)</div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            <li class="flex items-start gap-1.5">
+              <span class="text-[#10B981] font-bold">↑</span>
+              <span><strong>ขึ้นเหนือไป Omiya (24 น.):</strong> ต่อชินคันเซ็นไป <strong>GALA Yuzawa</strong></span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-[#10B981] font-bold">↓</span>
+              <span><strong>ลงใต้ไป Shinjuku (11 น.):</strong> ต่อรถไฟไป <strong>Mt. Fuji / Kawaguchiko</strong></span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Center Walking Connector + Home Card -->
+        <div class="lg:col-span-4 flex flex-col items-center">
+          <!-- Animated SVG Walking Track Bar (Desktop Horizontal / Mobile Vertical) -->
+          <div class="w-full flex items-center justify-center mb-2 lg:mb-3">
+            <svg viewBox="0 0 320 34" class="w-full max-w-[300px] h-8">
+              <!-- Left Walk Line -->
+              <line x1="12" y1="17" x2="132" y2="17" stroke="#10B981" stroke-width="3" stroke-dasharray="6 6" class="walk-track-anim" stroke-linecap="round" />
+              <circle cx="12" cy="17" r="4.5" fill="#10B981" />
+              <text x="72" y="10" text-anchor="middle" font-size="9.5" font-weight="800" fill="#047857">← 2–5 น.</text>
+
+              <!-- Center Home Pin -->
+              <circle cx="160" cy="17" r="11" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5" />
+              <circle cx="160" cy="17" r="3.5" fill="#FDE68A" />
+
+              <!-- Right Walk Line -->
+              <line x1="188" y1="17" x2="308" y2="17" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="6 6" class="walk-track-anim" stroke-linecap="round" />
+              <circle cx="308" cy="17" r="4.5" fill="#0EA5E9" />
+              <text x="248" y="10" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0369A1">3–5 น. →</text>
+            </svg>
+          </div>
+
+          <div class="w-full bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white rounded-2xl p-4 sm:p-5 text-center shadow-md border border-slate-700">
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/25 px-2.5 py-0.5 rounded-full">
+              <i data-lucide="home" class="w-3 h-3"></i>
+              <span>BASE CAMP · KITA CITY</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white mt-2">Kimiko Jujo House</h3>
+            <p class="text-xs text-slate-300 mt-1">บ้านทั้งหลัง 3 ห้องนอน · 2 ห้องน้ำ · พัก 4 คืน</p>
+            <div class="mt-3 pt-2.5 border-t border-white/10 text-[11px] font-semibold text-amber-200">
+              เช็กอิน 27 ก.พ. (ก่อน 22:00 น.) · เช็กเอาต์ 3 มี.ค.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Station: JR Higashi-Jujo [JK] -->
+        <div class="lg:col-span-4 bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5 relative">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 font-num text-xs font-extrabold text-sky-900">
+              <span class="px-2 py-0.5 rounded-md bg-[#0EA5E9] text-white text-[11px]">JK</span>
+              <span>JR Higashi-Jujo</span>
+            </span>
+            <span class="font-num text-xs font-bold bg-white border border-sky-200 text-sky-700 px-2.5 py-0.5 rounded-full shadow-2xs">
+              เดิน 3–5 นาที
+            </span>
+          </div>
+          <div class="mt-1.5 text-xs font-bold text-[#0EA5E9] font-num">สาย JR Keihin-Tohoku Line (สีฟ้าสด)</div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            <li class="flex items-start gap-1.5">
+              <span class="text-[#0EA5E9] font-bold">→</span>
+              <span><strong>ไป Tokyo Station (23 น.):</strong> ต่อสาย Keiyo ไป <strong>Disneyland (Maihama)</strong></span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-[#0EA5E9] font-bold">→</span>
+              <span><strong>ไป Nippori (10 น.):</strong> ฝากกระเป๋า &amp; นั่ง Skyliner ไป <strong>สนามบินนาริตะ</strong></span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3) INTERACTIVE EDITORIAL TRANSIT MAP (SVG viewBox="0 0 920 620") -->
+    <section aria-labelledby="transit-map-title" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Map Top Bar & Filter Controls -->
+      <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/60">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-num text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              INTERACTIVE KANTO &amp; TOKYO RAIL DIAGRAM
+            </div>
+            <h2 id="transit-map-title" class="text-lg sm:text-xl font-extrabold text-[#0F172A] mt-0.5">
+              ผังเส้นทางรถไฟแบบโต้ตอบ (คลิกเลือกวันหรือแตะจุดสถานีบนแผนที่)
+            </h2>
+          </div>
+
+          <!-- Official JR Line Color Legend -->
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] font-bold text-slate-600 bg-white px-3.5 py-2 rounded-2xl border border-slate-200/80">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#10B981]"></span>Saikyo</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#0EA5E9]"></span>Keihin-Tohoku</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#0284C7]"></span>Joetsu Shinkansen</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#F97316]"></span>Fuji Excursion</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#E11D48]"></span>Keiyo (Disney)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#4F46E5]"></span>Skyliner</span>
+          </div>
+        </div>
+
+        <!-- 5 Interactive Filter Buttons -->
+        <div class="mt-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="ตัวกรองเส้นทางรายวัน">
+          <button type="button" data-filter="all"
+                  class="map-filter-btn active px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0F172A] text-white shadow-sm transition">
+            ดูเส้นทางทั้งหมด
+          </button>
+          <button type="button" data-filter="day4"
+                  class="map-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+            <span>Day 4 · GALA Yuzawa + Ueno/Akiba (Pass 1/3)</span>
+          </button>
+          <button type="button" data-filter="day5"
+                  class="map-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-orange-50 text-slate-700 border border-slate-200 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F97316]"></span>
+            <span>Day 5 · Mt. Fuji &amp; Kawaguchiko (Pass 2/3)</span>
+          </button>
+          <button type="button" data-filter="day6"
+                  class="map-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>
+            <span>Day 6 · Tokyo Disneyland (Pass 3/3)</span>
+          </button>
+          <button type="button" data-filter="ic"
+                  class="map-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#4F46E5]"></span>
+            <span>Day 3 &amp; Day 7 · เข้าเมือง &amp; กลับสนามบิน (IC Card)</span>
+          </button>
         </div>
       </div>
 
-      <!-- Crisp Responsive SVG Vector Diagram -->
-      <div class="p-3 sm:p-5 bg-white">
-        <div class="w-full overflow-x-auto">
-          <svg viewBox="0 0 920 560" class="w-full min-w-[660px] h-auto select-none" role="img" aria-label="แผนที่เส้นทางรถไฟจาก Kimiko Jujo House">
+      <!-- SVG Canvas Container + Floating Interactive Station Pop-up -->
+      <div class="relative p-3 sm:p-5 bg-white">
+        <!-- Interactive Station Info Pop-up Card -->
+        <div id="station-popup"
+             class="hidden absolute top-5 right-5 z-20 w-72 sm:w-80 bg-[#0F172A]/95 backdrop-blur-md text-white rounded-2xl p-4 shadow-xl border border-slate-700 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="popup-badge" class="inline-block font-num text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                STATION INFO
+              </span>
+              <h3 id="popup-title" class="text-sm sm:text-base font-extrabold text-white mt-1">สถานีรถไฟ</h3>
+            </div>
+            <button type="button" id="close-popup-btn" aria-label="ปิดหน้าต่างข้อมูลสถานี"
+                    class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 text-xs font-bold">
+              ✕
+            </button>
+          </div>
+          <p id="popup-desc" class="text-xs text-slate-200 mt-2 leading-relaxed"></p>
+          <div id="popup-meta" class="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-num font-bold text-amber-300"></div>
+        </div>
+
+        <div class="w-full overflow-x-auto map-scroll">
+          <svg viewBox="0 0 920 620" class="w-full min-w-[720px] h-auto select-none" role="img" aria-label="แผนที่เส้นทางรถไฟโตเกียวและ JR TOKYO Wide Pass 3 วัน">
             <defs>
-              <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#F1F5F9" stroke-width="1" />
+              <!-- Editorial Map Dot Grid -->
+              <pattern id="mapDotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.15" fill="#CBD5E1" opacity="0.7" />
               </pattern>
-              <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
-                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08" />
+
+              <!-- Soft Editorial Drop Shadow -->
+              <filter id="softShadow" x="-12%" y="-12%" width="124%" height="124%">
+                <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.09" />
               </filter>
+
+              <filter id="pillShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07" />
+              </filter>
+
+              <!-- Tokyo Bay Gradient -->
+              <linearGradient id="tokyoBayGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.75" />
+                <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.45" />
+              </linearGradient>
+
+              <!-- Motion Paths for Live Train Dots -->
+              <path id="motion-day4" d="M 355 285 L 355 158 L 355 62" />
+              <path id="motion-day5" d="M 355 285 L 225 385 Q 145 430 88 518" />
+              <path id="motion-day6" d="M 555 285 L 555 438 L 692 508" />
+              <path id="motion-day7" d="M 555 285 L 555 328 L 818 228" />
             </defs>
 
-            <!-- Subtle Background Grid -->
-            <rect width="920" height="560" rx="16" fill="url(#gridPattern)" />
+            <!-- Base Map Canvas -->
+            <rect width="920" height="620" rx="22" fill="#F8FAFC" />
+            <rect width="920" height="620" rx="22" fill="url(#mapDotGrid)" />
+
+            <!-- Decorative Tokyo Bay & Sumida/Arakawa Water (Bottom Right) -->
+            <path d="M 615 620 C 625 545, 685 505, 765 495 C 835 486, 880 445, 920 405 L 920 620 Z" fill="url(#tokyoBayGrad)" />
+            <path d="M 588 210 Q 608 340 648 530" fill="none" stroke="#BAE6FD" stroke-width="10" stroke-linecap="round" opacity="0.55" />
+            <text x="785" y="592" font-size="11" font-weight="800" fill="#0284C7" opacity="0.55" letter-spacing="0.16em">TOKYO BAY · อ่าวโตเกียว</text>
+
+            <!-- Editorial Compass & Title Watermark (Top Left) -->
+            <g transform="translate(26, 26)">
+              <rect x="0" y="0" width="212" height="54" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#pillShadow)" />
+              <text x="14" y="21" font-size="10" font-weight="800" fill="#64748B" letter-spacing="0.12em">KANTO RAIL SCHEMATIC</text>
+              <text x="14" y="39" font-size="12.5" font-weight="800" fill="#0F172A">คลิกที่จุดสถานีเพื่อดูรายละเอียด</text>
+            </g>
 
             <!-- Compass Rose (Top Right) -->
-            <g transform="translate(865, 45)">
-              <circle cx="0" cy="0" r="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-              <polygon points="0,-13 4,0 0,-3 -4,0" fill="#1B365D" />
-              <polygon points="0,13 4,0 0,3 -4,0" fill="#94A3B8" />
-              <text x="0" y="-23" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">N</text>
+            <g transform="translate(876, 42)">
+              <circle cx="0" cy="0" r="19" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#pillShadow)" />
+              <polygon points="0,-12 4,0 0,-3 -4,0" fill="#0F172A" />
+              <polygon points="0,12 4,0 0,3 -4,0" fill="#94A3B8" />
+              <text x="0" y="-22" text-anchor="middle" font-size="9" font-weight="800" fill="#475569">N</text>
             </g>
 
-            <!-- =============================================================== -->
-            <!-- ROUTE 1: DAY 4 - GALA YUZAWA (Blue #0284C7 - Pass Day 1/3)      -->
-            <!-- =============================================================== -->
-            <g id="svg-day4" class="svg-route-group">
-              <!-- JR Saikyo Line: JR Jujo (330, 270) -> JR Omiya (330, 145) -->
-              <path d="M 330 270 L 330 145" fill="none" stroke="#0284C7" stroke-width="5" stroke-linecap="round" />
-              <!-- Joetsu Shinkansen: JR Omiya (330, 145) -> GALA Yuzawa (330, 48) -->
-              <path d="M 330 145 L 330 48" fill="none" stroke="#0284C7" stroke-width="6" stroke-dasharray="10 5" class="animated-dash" stroke-linecap="round" />
+            <!-- =================================================================== -->
+            <!-- LAYER 1: DAY 4 — GALA YUZAWA + UENO & AKIHABARA (Pass Day 1/3)      -->
+            <!-- =================================================================== -->
+            <g id="route-group-day4" class="transit-group active-route">
+              <!-- JR Saikyo Line: JR Jujo (355,285) -> Omiya (355,158) -->
+              <path d="M 355 285 L 355 158" fill="none" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Joetsu Shinkansen: Omiya (355,158) -> GALA Yuzawa (355,62) -->
+              <path d="M 355 158 L 355 62" fill="none" stroke="#0284C7" stroke-width="7.5" stroke-linecap="round" />
+              <path d="M 355 158 L 355 62" fill="none" stroke="#BAE6FD" stroke-width="2" stroke-dasharray="8 8" stroke-linecap="round" />
 
-              <!-- Segment Labels -->
-              <rect x="202" y="190" width="118" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1" />
-              <text x="261" y="205" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">JR Saikyo Line</text>
-              <text x="261" y="219" text-anchor="middle" font-size="10" font-weight="600" fill="#0284C7">24 นาที · ฟรี JR Pass</text>
+              <!-- Afternoon Return Shinkansen to Ueno & Akihabara -->
+              <path d="M 355 158 Q 475 195 555 368" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" />
+              <path d="M 555 368 L 555 402" fill="none" stroke="#0284C7" stroke-width="5" stroke-linecap="round" />
 
-              <rect x="172" y="76" width="148" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1" />
-              <text x="246" y="91" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">Joetsu Shinkansen</text>
-              <text x="246" y="105" text-anchor="middle" font-size="10" font-weight="600" fill="#0284C7">~45–50 นาที · ฟรี JR Pass</text>
+              <!-- Animated Train Dot -->
+              <circle r="5.5" fill="#0284C7" stroke="#FFFFFF" stroke-width="2">
+                <animateMotion dur="3.4s" repeatCount="indefinite">
+                  <mpath href="#motion-day4" />
+                </animateMotion>
+              </circle>
 
-              <!-- Node: JR Omiya -->
-              <circle cx="330" cy="145" r="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5" />
-              <rect x="346" y="129" width="118" height="32" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" filter="url(#cardShadow)" />
-              <text x="405" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Omiya Station</text>
-              <text x="405" y="156" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0284C7">จุดเปลี่ยนชินคันเซ็น</text>
+              <!-- Line Labels -->
+              <g transform="translate(215, 202)" filter="url(#pillShadow)">
+                <rect width="126" height="36" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+                <text x="63" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065F46">JR Saikyo (07:45)</text>
+                <text x="63" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">24 นาที · ฟรี JR Pass</text>
+              </g>
 
-              <!-- Destination Card: GALA Yuzawa -->
-              <circle cx="330" cy="48" r="9" fill="#0284C7" stroke="#FFFFFF" stroke-width="2.5" />
-              <rect x="346" y="20" width="245" height="54" rx="12" fill="#0284C7" filter="url(#cardShadow)" />
-              <text x="360" y="39" font-size="12" font-weight="800" fill="#FFFFFF">❄️ GALA Yuzawa Snow Resort</text>
-              <text x="360" y="54" font-size="10.5" font-weight="600" fill="#E0F2FE">Day 4 (28 ก.พ.) · รวม ~1 ชม. 15 นาที/เที่ยว</text>
-              <text x="360" y="67" font-size="9.5" font-weight="500" fill="#BAE6FD">ขากลับแวะลง Ueno เดินตลาด Ameyoko ฟรี</text>
+              <g transform="translate(188, 92)" filter="url(#pillShadow)">
+                <rect width="152" height="36" rx="10" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.2" />
+                <text x="76" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369A1">Joetsu Shinkansen</text>
+                <text x="76" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">45–50 นาที · ฟรี Pass</text>
+              </g>
+
+              <!-- Interactive Station: Omiya -->
+              <g class="station-hotspot" data-station="omiya">
+                <circle cx="355" cy="158" r="9" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5" class="station-ring" />
+                <g transform="translate(372, 141)" filter="url(#pillShadow)">
+                  <rect width="128" height="34" rx="9" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="64" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Omiya (08:09)</text>
+                  <text x="64" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#0284C7">ต่อชินคันเซ็น Tanigawa</text>
+                </g>
+              </g>
+
+              <!-- Destination Landmark Card + Snow Mountain & Gondola Vector: GALA Yuzawa -->
+              <g class="station-hotspot" data-station="gala">
+                <circle cx="355" cy="62" r="10" fill="#0284C7" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(374, 22)" filter="url(#softShadow)">
+                  <rect width="310" height="72" rx="16" fill="#0284C7" />
+                  <!-- Snow Mountain + Gondola Vector Illustration -->
+                  <g transform="translate(14, 14)">
+                    <rect width="44" height="44" rx="12" fill="#0369A1" />
+                    <polygon points="8,36 20,14 32,36" fill="#E0F2FE" />
+                    <polygon points="18,36 28,18 38,36" fill="#FFFFFF" />
+                    <line x1="6" y1="12" x2="38" y2="8" stroke="#BAE6FD" stroke-width="1.5" />
+                    <rect x="19" y="11" width="7" height="5" rx="1.5" fill="#FDE047" />
+                  </g>
+                  <text x="68" y="25" font-size="12.5" font-weight="800" fill="#FFFFFF">GALA Yuzawa Snow Resort</text>
+                  <text x="68" y="42" font-size="10.5" font-weight="700" fill="#E0F2FE">Day 4 (28 ก.พ.) · อยู่ลานสกี ~4 ชม. 15 น.</text>
+                  <text x="68" y="57" font-size="9.5" font-weight="600" fill="#BAE6FD">บ่ายกลับลง Ueno / Ameyoko → Akihabara</text>
+                </g>
+              </g>
+
+              <!-- Interactive Station: Ueno & Akihabara -->
+              <g class="station-hotspot" data-station="ueno_akiba">
+                <circle cx="555" cy="368" r="6.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="3" />
+                <circle cx="555" cy="402" r="7.5" fill="#0284C7" stroke="#FFFFFF" stroke-width="2.5" class="station-ring" />
+                <g transform="translate(572, 362)" filter="url(#pillShadow)">
+                  <rect width="204" height="46" rx="11" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4" />
+                  <text x="12" y="18" font-size="10.5" font-weight="800" fill="#0C4A6E">Ueno / Ameyoko (~15:30)</text>
+                  <text x="12" y="34" font-size="10" font-weight="700" fill="#0284C7">→ Akihabara (Yamanote 4 น.)</text>
+                </g>
+              </g>
             </g>
 
-            <!-- =============================================================== -->
-            <!-- ROUTE 2: DAY 5 - MT. FUJI & KAWAGUCHIKO (Emerald #059669)       -->
-            <!-- =============================================================== -->
-            <g id="svg-day5" class="svg-route-group">
-              <!-- JR Saikyo Line: JR Jujo (330, 270) -> JR Shinjuku (210, 365) -->
-              <path d="M 330 270 L 210 365" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" />
-              <!-- Fuji Excursion: JR Shinjuku (210, 365) -> Otsuki -> Shimoyoshida -> Kawaguchiko (75, 485) -->
-              <path d="M 210 365 Q 130 405 75 485" fill="none" stroke="#059669" stroke-width="5.5" stroke-dasharray="10 5" class="animated-dash" stroke-linecap="round" />
+            <!-- =================================================================== -->
+            <!-- LAYER 2: DAY 5 — MT. FUJI & KAWAGUCHIKO (Pass Day 2/3)              -->
+            <!-- =================================================================== -->
+            <g id="route-group-day5" class="transit-group active-route">
+              <!-- JR Saikyo Line: JR Jujo (355,285) -> Shinjuku (225,385) -->
+              <path d="M 355 285 L 225 385" fill="none" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Fuji Excursion: Shinjuku (225,385) -> Shimoyoshida -> Kawaguchiko (88,518) -->
+              <path d="M 225 385 Q 145 430 88 518" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round" />
 
-              <!-- Segment Labels -->
-              <rect x="148" y="286" width="128" height="36" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1" />
-              <text x="212" y="301" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">JR Saikyo (วิ่งตรง)</text>
-              <text x="212" y="315" text-anchor="middle" font-size="10" font-weight="600" fill="#059669">11 นาที · ฟรี JR Pass</text>
+              <!-- Animated Train Dot -->
+              <circle r="5.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2">
+                <animateMotion dur="3.8s" repeatCount="indefinite">
+                  <mpath href="#motion-day5" />
+                </animateMotion>
+              </circle>
 
-              <rect x="14" y="388" width="144" height="36" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1" />
-              <text x="86" y="403" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Ltd. Exp. Fuji Excursion</text>
-              <text x="86" y="417" text-anchor="middle" font-size="10" font-weight="600" fill="#059669">~1 ชม. 55 นาที · ฟรี JR Pass</text>
+              <!-- Line Labels -->
+              <g transform="translate(152, 298)" filter="url(#pillShadow)">
+                <rect width="128" height="36" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+                <text x="64" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065F46">JR Saikyo (07:00)</text>
+                <text x="64" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">11 นาที · ฟรี JR Pass</text>
+              </g>
 
-              <!-- Node: JR Shinjuku -->
-              <circle cx="210" cy="365" r="8" fill="#FFFFFF" stroke="#059669" stroke-width="3.5" />
-              <rect x="224" y="350" width="128" height="32" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5" filter="url(#cardShadow)" />
-              <text x="288" y="364" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Shinjuku Station</text>
-              <text x="288" y="377" text-anchor="middle" font-size="9.5" font-weight="600" fill="#059669">ต่อขบวน Fuji Excursion</text>
+              <g transform="translate(14, 412)" filter="url(#pillShadow)">
+                <rect width="150" height="36" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" />
+                <text x="75" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A3412">Fuji Excursion 3</text>
+                <text x="75" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#EA580C">07:30 · ฟรี JR Pass</text>
+              </g>
 
-              <!-- Intermediate Stop: Shimoyoshida -->
-              <circle cx="122" cy="432" r="5.5" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" />
-              <text x="134" y="436" font-size="10" font-weight="700" fill="#047857">Otsuki → Shimoyoshida (เจดีย์แดง)</text>
+              <!-- Interactive Station: Shinjuku -->
+              <g class="station-hotspot" data-station="shinjuku">
+                <circle cx="225" cy="385" r="9" fill="#FFFFFF" stroke="#F97316" stroke-width="3.5" class="station-ring" />
+                <g transform="translate(240, 369)" filter="url(#pillShadow)">
+                  <rect width="144" height="34" rx="9" fill="#FFFFFF" stroke="#F97316" stroke-width="1.5" />
+                  <text x="72" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Shinjuku (07:11)</text>
+                  <text x="72" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#EA580C">ชานชาลา 9–10 (รอบแรก)</text>
+                </g>
+              </g>
 
-              <!-- Destination Card: Kawaguchiko -->
-              <circle cx="75" cy="485" r="9" fill="#059669" stroke="#FFFFFF" stroke-width="2.5" />
-              <rect x="18" y="498" width="286" height="52" rx="12" fill="#059669" filter="url(#cardShadow)" />
-              <text x="32" y="516" font-size="12" font-weight="800" fill="#FFFFFF">🗻 Kawaguchiko &amp; Chureito Pagoda</text>
-              <text x="32" y="531" font-size="10.5" font-weight="600" fill="#ECFDF5">Day 5 (1 มี.ค.) · รวม ~2 ชม. 15 นาที/เที่ยว</text>
-              <text x="32" y="544" font-size="9.5" font-weight="500" fill="#A7F3D0">บัส Red Line รอบทะเลสาบใช้ IC Card (~¥1,500)</text>
+              <!-- Intermediate Stop: Shimoyoshida (Chureito Pagoda) -->
+              <circle cx="136" cy="454" r="6" fill="#FFFFFF" stroke="#F97316" stroke-width="3" />
+              <text x="148" y="458" font-size="10" font-weight="800" fill="#9A3412">Shimoyoshida (09:13 · เจดีย์แดง)</text>
+
+              <!-- Destination Landmark Card + Mt. Fuji & Red Pagoda Vector: Kawaguchiko -->
+              <g class="station-hotspot" data-station="fuji">
+                <circle cx="88" cy="518" r="10" fill="#F97316" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(18, 532)" filter="url(#softShadow)">
+                  <rect width="322" height="72" rx="16" fill="#EA580C" />
+                  <!-- Mt. Fuji + Chureito Pagoda Vector Illustration -->
+                  <g transform="translate(14, 14)">
+                    <rect width="44" height="44" rx="12" fill="#C2410C" />
+                    <!-- Mt Fuji Cone & Snow Cap -->
+                    <polygon points="6,36 22,12 38,36" fill="#38BDF8" />
+                    <polygon points="16,21 22,12 28,21 25,20 22,22 19,20" fill="#FFFFFF" />
+                    <!-- Mini Red Pagoda -->
+                    <rect x="30" y="22" width="6" height="14" fill="#EF4444" />
+                    <polygon points="28,22 33,18 38,22" fill="#991B1B" />
+                    <polygon points="28,27 33,24 38,27" fill="#991B1B" />
+                  </g>
+                  <text x="68" y="25" font-size="12.5" font-weight="800" fill="#FFFFFF">Mt. Fuji &amp; Kawaguchiko</text>
+                  <text x="68" y="42" font-size="10.5" font-weight="700" fill="#FFEDD5">Day 5 (1 มี.ค.) · ออกเช้าสุด 06:50 → ถึง 09:13</text>
+                  <text x="68" y="57" font-size="9.5" font-weight="600" fill="#FED7AA">รวม ~2 ชม. 35 น. · บัส Red Line ใช้ IC Card</text>
+                </g>
+              </g>
             </g>
 
-            <!-- =============================================================== -->
-            <!-- ROUTE 3: DAY 6 - TOKYO DISNEYLAND (Orange #EA580C - Pass 3/3)   -->
-            <!-- =============================================================== -->
-            <g id="svg-day6" class="svg-route-group">
-              <!-- JR Keihin-Tohoku Line: JR Higashi-Jujo (590, 270) -> Nippori (590, 325) -> Ueno (590, 365) -> Tokyo (590, 415) -->
-              <path d="M 590 270 L 590 415" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round" />
-              <!-- JR Keiyo Line: JR Tokyo (590, 415) -> JR Maihama (735, 480) -->
-              <path d="M 590 415 L 735 480" fill="none" stroke="#EA580C" stroke-width="5.5" stroke-linecap="round" />
+            <!-- =================================================================== -->
+            <!-- LAYER 3: DAY 6 — TOKYO DISNEYLAND / MAIHAMA (Pass Day 3/3)          -->
+            <!-- =================================================================== -->
+            <g id="route-group-day6" class="transit-group active-route">
+              <!-- JR Keihin-Tohoku: Higashi-Jujo (555,285) -> Tokyo (555,438) -->
+              <path d="M 555 285 L 555 438" fill="none" stroke="#0EA5E9" stroke-width="6.5" stroke-linecap="round" />
+              <!-- JR Keiyo Line: Tokyo (555,438) -> Maihama (692,508) -->
+              <path d="M 555 438 L 692 508" fill="none" stroke="#E11D48" stroke-width="7" stroke-linecap="round" />
 
-              <!-- Segment Labels -->
-              <rect x="434" y="344" width="144" height="36" rx="8" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1" />
-              <text x="506" y="359" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C2410C">Keihin-Tohoku Line</text>
-              <text x="506" y="373" text-anchor="middle" font-size="10" font-weight="600" fill="#EA580C">23 นาที · ฟรี JR Pass</text>
+              <!-- Animated Train Dot -->
+              <circle r="5.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="2">
+                <animateMotion dur="3.1s" repeatCount="indefinite">
+                  <mpath href="#motion-day6" />
+                </animateMotion>
+              </circle>
 
-              <rect x="655" y="416" width="126" height="36" rx="8" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1" />
-              <text x="718" y="431" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C2410C">JR Keiyo Line</text>
-              <text x="718" y="445" text-anchor="middle" font-size="10" font-weight="600" fill="#EA580C">15 นาที · ฟรี JR Pass</text>
+              <!-- Line Labels -->
+              <g transform="translate(394, 376)" filter="url(#pillShadow)">
+                <rect width="146" height="36" rx="10" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.2" />
+                <text x="73" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369A1">Keihin-Tohoku Line</text>
+                <text x="73" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">23 นาที · ฟรี JR Pass</text>
+              </g>
 
-              <!-- Node: JR Tokyo Station -->
-              <circle cx="590" cy="415" r="8.5" fill="#FFFFFF" stroke="#EA580C" stroke-width="3.5" />
-              <rect x="442" y="400" width="136" height="34" rx="8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" filter="url(#cardShadow)" />
-              <text x="510" y="414" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Tokyo Station</text>
-              <text x="510" y="427" text-anchor="middle" font-size="9.5" font-weight="600" fill="#EA580C">เปลี่ยนสาย JR Keiyo</text>
+              <g transform="translate(632, 434)" filter="url(#pillShadow)">
+                <rect width="128" height="36" rx="10" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.2" />
+                <text x="64" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9F1239">JR Keiyo Line</text>
+                <text x="64" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#E11D48">15 นาที · ฟรี Pass</text>
+              </g>
 
-              <!-- Destination Card: Maihama / Disneyland -->
-              <circle cx="735" cy="480" r="9" fill="#EA580C" stroke="#FFFFFF" stroke-width="2.5" />
-              <rect x="615" y="496" width="286" height="52" rx="12" fill="#EA580C" filter="url(#cardShadow)" />
-              <text x="629" y="514" font-size="12" font-weight="800" fill="#FFFFFF">🏰 JR Maihama · Tokyo Disneyland</text>
-              <text x="629" y="529" font-size="10.5" font-weight="600" fill="#FFEDD5">Day 6 (2 มี.ค.) · รวม ~50 นาที/เที่ยว</text>
-              <text x="629" y="542" font-size="9.5" font-weight="500" fill="#FED7AA">ไป–กลับ ~1 ชม. 40 นาที · ใช้ JR Pass ฟรี 100%</text>
+              <!-- Interactive Station: Tokyo Station -->
+              <g class="station-hotspot" data-station="tokyo">
+                <circle cx="555" cy="438" r="9.5" fill="#FFFFFF" stroke="#E11D48" stroke-width="3.5" class="station-ring" />
+                <g transform="translate(402, 422)" filter="url(#pillShadow)">
+                  <rect width="138" height="34" rx="9" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="69" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">JR Tokyo Station</text>
+                  <text x="69" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#E11D48">เปลี่ยนสาย Keiyo / แลก Pass</text>
+                </g>
+              </g>
+
+              <!-- Destination Landmark Card + Disney Castle & Fireworks Vector: Maihama -->
+              <g class="station-hotspot" data-station="disney">
+                <circle cx="692" cy="508" r="10" fill="#E11D48" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(584, 524)" filter="url(#softShadow)">
+                  <rect width="318" height="72" rx="16" fill="#E11D48" />
+                  <!-- Castle & Fireworks Vector Illustration -->
+                  <g transform="translate(14, 14)">
+                    <rect width="44" height="44" rx="12" fill="#BE123C" />
+                    <rect x="12" y="24" width="20" height="14" fill="#FFE4E6" />
+                    <polygon points="10,24 14,15 18,24" fill="#FDA4AF" />
+                    <polygon points="18,24 22,10 26,24" fill="#FFFFFF" />
+                    <polygon points="26,24 30,15 34,24" fill="#FDA4AF" />
+                    <circle cx="34" cy="10" r="2" fill="#FDE047" />
+                    <circle cx="11" cy="11" r="1.5" fill="#FDE047" />
+                  </g>
+                  <text x="68" y="25" font-size="12.5" font-weight="800" fill="#FFFFFF">Tokyo Disneyland (JR Maihama)</text>
+                  <text x="68" y="42" font-size="10.5" font-weight="700" fill="#FFE4E6">Day 6 (2 มี.ค.) · รวม ~50 นาที/เที่ยว</text>
+                  <text x="68" y="57" font-size="9.5" font-weight="600" fill="#FECDD3">ไป–กลับ ~1 ชม. 40 น. · ฟรี JR Pass 100%</text>
+                </g>
+              </g>
             </g>
 
-            <!-- =============================================================== -->
-            <!-- NON-PASS ROUTES: DAY 3 & DAY 7 (Slate Dashed #64748B - IC Card) -->
-            <!-- =============================================================== -->
-            <g id="svg-nonpass" class="svg-route-group">
-              <!-- Day 3 Shinkansen from Osaka into Tokyo Station -->
-              <path d="M 385 462 L 580 420" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="6 4" />
-              <rect x="330" y="464" width="228" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-              <text x="444" y="478" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Day 3 (27 ก.พ.): Shinkansen จาก Osaka → Tokyo</text>
-              <text x="444" y="491" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">แลก JR Pass → Keihin-Tohoku (23 น. ¥230) เข้าที่พัก</text>
+            <!-- =================================================================== -->
+            <!-- LAYER 4: DAY 3 & DAY 7 — IC CARD ROUTES (CHECK-IN & NARITA AIRPORT) -->
+            <!-- =================================================================== -->
+            <g id="route-group-ic" class="transit-group active-route">
+              <!-- Day 3 Shinkansen from Shin-Osaka -> Tokyo Station -->
+              <path d="M 358 504 L 545 442" fill="none" stroke="#64748B" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round" />
+              <g transform="translate(274, 488)" filter="url(#pillShadow)">
+                <rect width="248" height="36" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+                <text x="124" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#1E293B">Day 3 (27 ก.พ.): Nozomi 18 → Tokyo Sta.</text>
+                <text x="124" y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">แลก JR Pass → Keihin-Tohoku (23 น. · ¥230)</text>
+              </g>
 
-              <!-- Node: Nippori & Ueno -->
-              <circle cx="590" cy="318" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
-              <text x="603" y="315" font-size="10.5" font-weight="800" fill="#334155">JR Nippori</text>
-              <text x="603" y="328" font-size="9.5" font-weight="600" fill="#64748B">10 นาที (¥180 IC Card)</text>
+              <!-- Day 7: Nippori (555,328) -> Keisei Skyliner -> Narita Airport (818,228) -->
+              <path d="M 555 328 L 818 228" fill="none" stroke="#4F46E5" stroke-width="6" stroke-dasharray="9 5" stroke-linecap="round" />
 
-              <circle cx="590" cy="362" r="5.5" fill="#FFFFFF" stroke="#64748B" stroke-width="2" />
-              <text x="603" y="366" font-size="10" font-weight="700" fill="#475569">JR Ueno (ตลาด Ameyoko)</text>
+              <!-- Animated Train Dot for Day 7 -->
+              <circle r="5" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2">
+                <animateMotion dur="3.5s" repeatCount="indefinite">
+                  <mpath href="#motion-day7" />
+                </animateMotion>
+              </circle>
 
-              <!-- Day 7: Nippori (590, 318) -> Keisei Skyliner -> Narita Airport (825, 225) -->
-              <path d="M 590 318 L 825 225" fill="none" stroke="#64748B" stroke-width="3.5" stroke-dasharray="7 4" />
-              <rect x="652" y="242" width="142" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-              <text x="723" y="256" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Keisei Skyliner</text>
-              <text x="723" y="269" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">36 นาที · ¥2,580 IC Card</text>
+              <!-- Interactive Station: Nippori -->
+              <g class="station-hotspot" data-station="nippori">
+                <circle cx="555" cy="328" r="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="3.5" class="station-ring" />
+                <g transform="translate(570, 306)" filter="url(#pillShadow)">
+                  <rect width="174" height="34" rx="9" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.3" />
+                  <text x="87" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#312E81">Nippori (ฝากกระเป๋า)</text>
+                  <text x="87" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#4F46E5">10 น. (¥180) → เที่ยว Asakusa</text>
+                </g>
+              </g>
 
-              <!-- Destination Card: Narita Airport -->
-              <circle cx="825" cy="225" r="8" fill="#475569" stroke="#FFFFFF" stroke-width="2" />
-              <rect x="735" y="156" width="170" height="52" rx="10" fill="#334155" filter="url(#cardShadow)" />
-              <text x="747" y="174" font-size="11" font-weight="800" fill="#FFFFFF">✈️ Narita Airport (NRT)</text>
-              <text x="747" y="188" font-size="9.5" font-weight="600" fill="#E2E8F0">Day 7 (3 มี.ค.) · ฝากกระเป๋า Nippori</text>
-              <text x="747" y="201" font-size="9" font-weight="500" fill="#CBD5E1">เที่ยว Asakusa → บิน VZ833 (19:00)</text>
+              <!-- Skyliner Badge -->
+              <g transform="translate(646, 236)" filter="url(#pillShadow)">
+                <rect width="148" height="36" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.2" />
+                <text x="74" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#312E81">Keisei Skyliner</text>
+                <text x="74" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4F46E5">ตรง 36 นาที · ¥2,580</text>
+              </g>
+
+              <!-- Destination Landmark Card + Airplane Vector: Narita Airport T1 -->
+              <g class="station-hotspot" data-station="narita">
+                <circle cx="818" cy="228" r="9.5" fill="#4F46E5" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(708, 134)" filter="url(#softShadow)">
+                  <rect width="196" height="76" rx="16" fill="#312E81" />
+                  <!-- Airplane Vector Illustration -->
+                  <g transform="translate(12, 16)">
+                    <rect width="42" height="42" rx="11" fill="#4338CA" />
+                    <path d="M10 25 L32 15 L26 26 L31 30 L27 32 L21 28 L15 31 L14 28 L19 25 Z" fill="#FFFFFF" />
+                  </g>
+                  <text x="62" y="26" font-size="11.5" font-weight="800" fill="#FFFFFF">Narita Airport (T1)</text>
+                  <text x="62" y="42" font-size="10" font-weight="700" fill="#C7D2FE">Day 7 (3 มี.ค.) · 16:36 น.</text>
+                  <text x="62" y="57" font-size="9.5" font-weight="600" fill="#A5B4FC">บินกลับ VZ833 (19:00 น.)</text>
+                </g>
+              </g>
             </g>
 
-            <!-- =============================================================== -->
-            <!-- CENTER HUB: KIMIKO JUJO HOUSE & WALKING STATIONS (Always Sharp) -->
-            <!-- =============================================================== -->
-            <g id="svg-hub" class="svg-route-group">
+            <!-- =================================================================== -->
+            <!-- LAYER 5: CENTER HOME HUB (ALWAYS SHARP & PROMINENT)                 -->
+            <!-- =================================================================== -->
+            <g id="route-group-hub">
               <!-- Outer Walking Radius Halo -->
-              <rect x="255" y="218" width="410" height="92" rx="20" fill="#EFF6FF" fill-opacity="0.7" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="5 4" />
-              <text x="460" y="234" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8" letter-spacing="0.06em">
-                WALKING HUB · รัศมีเดินเท้าจากที่พัก 2–5 นาที
+              <rect x="272" y="232" width="366" height="96" rx="26" fill="#FFFFFF" fill-opacity="0.92" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" filter="url(#pillShadow)" />
+              <text x="455" y="248" text-anchor="middle" font-size="9.5" font-weight="800" fill="#475569" letter-spacing="0.08em">
+                WALKING HUB · เดินเท้าจากที่พัก 2–5 นาที
               </text>
 
-              <!-- Walk West Line: House (460, 270) -> JR Jujo (330, 270) -->
-              <path d="M 405 270 L 338 270" fill="none" stroke="#1B365D" stroke-width="3" stroke-dasharray="4 3" />
-              <text x="372" y="262" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1B365D">เดิน 2–5 น.</text>
-
-              <!-- Walk East Line: House (460, 270) -> JR Higashi-Jujo (590, 270) -->
-              <path d="M 515 270 L 582 270" fill="none" stroke="#1B365D" stroke-width="3" stroke-dasharray="4 3" />
-              <text x="548" y="262" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1B365D">เดิน 3–5 น.</text>
+              <!-- Walk Connectors -->
+              <line x1="398" y1="285" x2="362" y2="285" stroke="#10B981" stroke-width="3" stroke-dasharray="4 3" />
+              <line x1="512" y1="285" x2="548" y2="285" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="4 3" />
 
               <!-- Left Station Node: JR Jujo -->
-              <circle cx="330" cy="270" r="10" fill="#1B365D" stroke="#FFFFFF" stroke-width="2.5" />
-              <rect x="268" y="284" width="124" height="34" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.8" filter="url(#cardShadow)" />
-              <text x="330" y="298" text-anchor="middle" font-size="11" font-weight="800" fill="#1B365D">JR Jujo (ทิศตะวันตก)</text>
-              <text x="330" y="311" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">สาย JR Saikyo Line</text>
+              <g class="station-hotspot" data-station="jujo">
+                <circle cx="355" cy="285" r="10.5" fill="#10B981" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(284, 300)" filter="url(#pillShadow)">
+                  <rect width="114" height="34" rx="9" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8" />
+                  <text x="57" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">JR Jujo (2–5 น.)</text>
+                  <text x="57" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#10B981">สาย JR Saikyo Line</text>
+                </g>
+              </g>
 
-              <!-- Center Hotel Card: Kimiko Jujo House -->
-              <rect x="398" y="244" width="124" height="54" rx="12" fill="#1B365D" stroke="#F59E0B" stroke-width="2.5" filter="url(#cardShadow)" />
-              <text x="460" y="263" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">🏠 Kimiko Jujo House</text>
-              <text x="460" y="277" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FDE68A">Kita City, Tokyo</text>
-              <text x="460" y="290" text-anchor="middle" font-size="8.5" font-weight="600" fill="#CBD5E1">พัก 4 คืน (27 ก.พ.–3 มี.ค.)</text>
+              <!-- Center Glowing Pulse + Home Pin Card -->
+              <circle cx="455" cy="285" r="34" fill="#F59E0B" class="hub-pulse" />
+              <g class="station-hotspot" data-station="home" transform="translate(394, 256)" filter="url(#softShadow)">
+                <rect width="122" height="58" rx="14" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5" />
+                <text x="61" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">Kimiko Jujo</text>
+                <text x="61" y="35" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FDE68A">House (ที่พัก)</text>
+                <text x="61" y="49" text-anchor="middle" font-size="8.5" font-weight="600" fill="#CBD5E1">Kita City · 4 คืน</text>
+              </g>
 
               <!-- Right Station Node: JR Higashi-Jujo -->
-              <circle cx="590" cy="270" r="10" fill="#1B365D" stroke="#FFFFFF" stroke-width="2.5" />
-              <rect x="524" y="284" width="132" height="34" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.8" filter="url(#cardShadow)" />
-              <text x="590" y="298" text-anchor="middle" font-size="11" font-weight="800" fill="#1B365D">JR Higashi-Jujo (ตะวันออก)</text>
-              <text x="590" y="311" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">สาย Keihin-Tohoku Line</text>
+              <g class="station-hotspot" data-station="higashi_jujo">
+                <circle cx="555" cy="285" r="10.5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="3" class="station-ring" />
+                <g transform="translate(506, 300)" filter="url(#pillShadow)">
+                  <rect width="130" height="34" rx="9" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8" />
+                  <text x="65" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">Higashi-Jujo (3–5 น.)</text>
+                  <text x="65" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#0EA5E9">Keihin-Tohoku Line</text>
+                </g>
+              </g>
             </g>
           </svg>
         </div>
       </div>
     </section>
 
-    <!-- 4) Step-by-Step Timeline Cards -->
-    <section class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">
-          รายละเอียดขั้นตอนการเดินทาง &amp; ระยะเวลารวมแต่ละวัน
-        </h2>
-        <span class="text-xs text-[#64748B]">คลิกแท็บด้านบนเพื่อกรองดูเฉพาะวันได้</span>
+    <!-- 4) COMPLETE DAY-BY-DAY TIMELINE & ROUTE DETAILS (DAY 3 – DAY 7) -->
+    <section aria-labelledby="timeline-section-title" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="font-num text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            DETAILED STEP-BY-STEP ITINERARY
+          </div>
+          <h2 id="timeline-section-title" class="text-lg sm:text-xl font-extrabold text-[#0F172A]">
+            รายละเอียดไทม์ไลน์ &amp; วิธีเดินทางครบทุกวัน (Day 3 – Day 7)
+          </h2>
+        </div>
+        <span id="active-filter-caption" class="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3.5 py-1.5 rounded-full">
+          กำลังแสดง: เส้นทางทั้งหมด
+        </span>
       </div>
 
-      <!-- Card A: Hotel Walking Hub -->
-      <article data-card="hub" class="route-detail-card bg-white rounded-2xl border border-[#CBD5E1] p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#1B365D] text-white flex items-center justify-center shrink-0">
-              <i data-lucide="home" class="w-5 h-5"></i>
+      <!-- DAY 4 CARD (PASS 1/3: GALA YUZAWA + UENO & AKIHABARA) -->
+      <article data-day-card="day4" class="day-detail-card bg-white rounded-3xl border-2 border-[#0284C7]/40 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="bg-[#0284C7] text-white font-num text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                JR Pass วันที่ 1 / 3
+              </span>
+              <span class="font-num text-xs font-extrabold text-[#0284C7]">DAY 4 · อาทิตย์ 28 ก.พ. 2027</span>
             </div>
-            <div>
-              <h3 class="text-base font-bold text-[#1B365D]">ศูนย์กลางที่พัก: Kimiko Jujo House (Kita City, Tokyo)</h3>
-              <p class="text-xs text-[#475569]">เดินได้ 2 สถานี JR หลัก เลือกขึ้นตามทิศที่จะไปได้เลย ไม่ต้องต่อรถไฟในเมืองให้วุ่นวาย</p>
-            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#0F172A]">
+              GALA Yuzawa (ควรอยู่ 3.5 – 4.5 ชม.) + ช่วงบ่ายแวะ Ueno &amp; Akihabara
+            </h3>
           </div>
-          <span class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold px-3 py-1 rounded-full">เดิน 2–5 นาทีถึง JR</span>
+          <span class="font-num text-xs font-extrabold bg-sky-50 text-[#0369A1] border border-sky-200 px-3.5 py-1.5 rounded-full">
+            ใช้ JR Pass ฟรี 100% ตลอดวัน
+          </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-4 text-xs sm:text-[13px]">
-          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
-            <div class="font-bold text-[#1B365D] mb-1">1. ฝั่งทิศตะวันตก → JR Jujo Station (เดิน 2–5 นาที)</div>
-            <p class="text-[#475569] leading-relaxed">
-              • <strong>สายรถไฟ:</strong> <span class="font-num font-semibold">JR Saikyo Line</span><br />
-              • <strong>ใช้เดินทางไป:</strong> ขึ้นเหนือไป <span class="font-num font-semibold">Omiya</span> (ต่อชินคันเซ็นไป <strong>GALA Yuzawa</strong>) และลงใต้ไป <span class="font-num font-semibold">Shinjuku</span> (ต่อรถไฟไป <strong>Mt. Fuji / Kawaguchiko</strong>)
-            </p>
+        <!-- Strategy Note -->
+        <div class="mt-4 bg-sky-50/80 border border-sky-200 rounded-2xl p-4 text-xs sm:text-[13px] text-sky-950 leading-relaxed">
+          <div class="font-extrabold text-[#0369A1] mb-1">
+            ทำไมควรอยู่ลานสกี 3.5 – 4.5 ชั่วโมง?
           </div>
-          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
-            <div class="font-bold text-[#1B365D] mb-1">2. ฝั่งทิศตะวันออก → JR Higashi-Jujo Station (เดิน 3–5 นาที)</div>
-            <p class="text-[#475569] leading-relaxed">
-              • <strong>สายรถไฟ:</strong> <span class="font-num font-semibold">JR Keihin-Tohoku Line</span><br />
-              • <strong>ใช้เดินทางไป:</strong> เข้ากลางเมืองผ่าน <span class="font-num font-semibold">Nippori</span> (ไปสนามบิน NRT), <span class="font-num font-semibold">Ueno</span> (ตลาด Ameyoko) และ <span class="font-num font-semibold">Tokyo Station</span> (ต่อสาย Keiyo ไป <strong>Disneyland</strong>)
-            </p>
+          <p>
+            เนื่องจากทริปนี้เน้น <strong>ขึ้นกระเช้า Diligence เล่นหิมะ ถ่ายรูปจุดชมวิวระฆังแห่งความรัก และทานมื้อเที่ยง</strong> (ไม่ได้ลงคอร์สเรียนสกีทั้งวัน) การใช้เวลาที่ลานสกีประมาณ 4 ชั่วโมงจึงกำลังพอดี ไม่หนาวจนล้า และเหลือเวลาช่วงบ่ายกลับมาเดินเที่ยวในโตเกียวได้อีก 1–2 ย่านครับ
+          </p>
+        </div>
+
+        <!-- Step-by-Step Timeline -->
+        <ol class="mt-5 space-y-3 text-xs sm:text-[13.5px] text-slate-700 border-l-2 border-[#0284C7] pl-4 ml-1 leading-relaxed">
+          <li>
+            <strong class="font-num text-[#0F172A]">07:35 น.</strong> ออกจากบ้าน <strong>Kimiko Jujo House</strong> เดิน 2–5 นาทีไปขึ้นสาย <span class="font-num font-bold text-[#059669]">JR Saikyo Line</span> ที่สถานี <strong>JR Jujo</strong> (<span class="font-num">07:45 น.</span>) → ถึง <strong>JR Omiya</strong> (<span class="font-num">08:09 น.</span>)
+          </li>
+          <li>
+            <strong class="font-num text-[#0F172A]">08:25 – 09:12 น.</strong> ต่อชินคันเซ็น <span class="font-num font-bold text-[#0284C7]">Joetsu Shinkansen (Tanigawa)</span> จาก Omiya → ถึงสถานี <strong>GALA Yuzawa</strong> <em class="text-slate-500">(รวมเดินทาง ~1 ชม. 15 นาที)</em>
+          </li>
+          <li>
+            <strong class="font-num text-[#0F172A]">09:15 – 13:30 น. (อยู่ลานสกี ~4 ชม. 15 นาที):</strong> เช่ารองเท้าบูท/ถาดเลื่อนหิมะ (~30–40 นาที), นั่งกระเช้า Diligence ขึ้นยอดเขา ถ่ายรูปจุดชมวิวระฆังแห่งความรัก เล่นหิมะ และทานมื้อเที่ยงบนลานสกี
+          </li>
+          <li>
+            <strong class="font-num text-[#0F172A]">13:45 หรือ 14:15 น.</strong> นั่งชินคันเซ็นขากลับยิงตรงถึงสถานี <strong>JR Ueno</strong> ประมาณ <strong class="font-num text-[#0284C7]">15:00 – 15:30 น.</strong> <em class="text-slate-500">(ใช้ JR Pass ฟรี)</em>
+          </li>
+        </ol>
+
+        <!-- Afternoon–Evening Add-on Destinations -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <h4 class="text-xs sm:text-sm font-extrabold text-[#0F172A] mb-3 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#0284C7]"></i>
+            <span>สถานที่แนะนำแวะต่อช่วงบ่าย–ค่ำ (ใช้ JR Pass ต่อได้เลย ไม่เสียค่ารถเพิ่ม)</span>
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="font-extrabold text-[#0369A1] mb-1">1. Ueno &amp; ตลาด Ameyoko (15:30 – 17:30 น.)</div>
+              <p class="text-slate-600 leading-relaxed">
+                ลงรถไฟชินคันเซ็นที่สถานี <strong>Ueno</strong> แล้วเดินข้ามถนนช้อปปิ้งขนม ของฝาก รองเท้า และตึกม่วง <strong>Takeya</strong> ได้ทันที
+              </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="font-extrabold text-[#0369A1] mb-1">2. Akihabara (17:45 – 19:30 น.)</div>
+              <p class="text-slate-600 leading-relaxed">
+                นั่ง <span class="font-num font-bold">JR Yamanote</span> จาก Ueno ต่ออีกแค่ <strong>2 สถานี (4 นาที)</strong> สายอนิเมะ ฟิกเกอร์ และตู้คีบตุ๊กตา
+              </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="font-extrabold text-[#0369A1] mb-1">3. Shibuya / Shinjuku (ทางเลือก)</div>
+              <p class="text-slate-600 leading-relaxed">
+                นั่ง <span class="font-num font-bold">JR Yamanote</span> หรือ <span class="font-num font-bold">JR Saikyo</span> ดูป้ายไฟ 3D และห้าแยกชิบูย่า ก่อนนั่ง Saikyo กลับ <strong>JR Jujo</strong>
+              </p>
+            </div>
           </div>
         </div>
       </article>
 
-      <!-- Grid for 3 JR Pass Days -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-        <!-- Card B: Day 4 (Pass 1/3 - GALA Yuzawa) -->
-        <article data-card="day4" class="route-detail-card bg-white rounded-2xl border-2 border-[#0284C7]/40 p-5 shadow-sm flex flex-col justify-between">
+      <!-- DAY 5 CARD (PASS 2/3: MT. FUJI & KAWAGUCHIKO + 3 REASONS + VOTER) -->
+      <article data-day-card="day5" class="day-detail-card bg-white rounded-3xl border-2 border-[#F97316]/40 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="bg-[#0284C7] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">JR Pass วันที่ 1 / 3</span>
-              <span class="font-num text-xs font-bold text-[#0284C7]">อา. 28 ก.พ. 2027</span>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="bg-[#F97316] text-white font-num text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                JR Pass วันที่ 2 / 3
+              </span>
+              <span class="font-num text-xs font-extrabold text-[#EA580C]">DAY 5 · จันทร์ 1 มี.ค. 2027</span>
             </div>
-            <h3 class="text-base font-bold text-[#0F172A]">Day 4 · GALA Yuzawa Snow Resort</h3>
-            <div class="mt-2 inline-flex items-center gap-1.5 bg-[#E0F2FE] text-[#0369A1] text-xs font-bold px-2.5 py-1 rounded-lg">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>~1 ชม. 15 นาที / เที่ยว (ไป–กลับ ~2.5 ชม.)</span>
-            </div>
-
-            <ol class="mt-3.5 space-y-2 text-xs text-[#334155] border-l-2 border-[#0284C7] pl-3 ml-1">
-              <li><strong>เดิน 2–5 นาที:</strong> ออกจากบ้านไปยังสถานี <span class="font-num font-semibold">JR Jujo</span></li>
-              <li><strong>ต่อที่ 1 (24 นาที):</strong> นั่ง <span class="font-num font-semibold">JR Saikyo Line</span> ตรงไปยัง <span class="font-num font-semibold">JR Omiya</span></li>
-              <li><strong>ต่อที่ 2 (~45–50 นาที):</strong> เปลี่ยนขึ้น <span class="font-num font-semibold">Joetsu Shinkansen (Tanigawa)</span> วิ่งตรงถึงสถานีหน้าลานสกี <span class="font-num font-semibold">GALA Yuzawa</span></li>
-            </ol>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#0F172A]">
+              ภูเขาไฟฟูจิ &amp; Kawaguchiko (ออกรอบเช้าสุด Fuji Excursion 3 เวลา 07:30 น.)
+            </h3>
           </div>
-
-          <div class="mt-4 pt-3 border-t border-[#E2E8F0] text-[11.5px] text-[#0369A1] bg-[#F0F9FF] rounded-lg p-2.5">
-            <strong>Tip ขากลับ:</strong> ใช้ JR Pass นั่งชินคันเซ็นลง <span class="font-num font-semibold">Ueno</span> แวะเดินตลาด Ameyoko &amp; ตึกม่วง Takeya แล้วนั่ง JR กลับที่พักได้ฟรี
-          </div>
-        </article>
-
-        <!-- Card C: Day 5 (Pass 2/3 - Mt. Fuji & Kawaguchiko) -->
-        <article data-card="day5" class="route-detail-card bg-white rounded-2xl border-2 border-[#059669]/40 p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="bg-[#059669] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">JR Pass วันที่ 2 / 3</span>
-              <span class="font-num text-xs font-bold text-[#059669]">จ. 1 มี.ค. 2027</span>
-            </div>
-            <h3 class="text-base font-bold text-[#0F172A]">Day 5 · Mt. Fuji &amp; Kawaguchiko</h3>
-            <div class="mt-2 inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#047857] text-xs font-bold px-2.5 py-1 rounded-lg">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>~2 ชม. 15 นาที / เที่ยว (ไป–กลับ ~4.5 ชม.)</span>
-            </div>
-
-            <ol class="mt-3.5 space-y-2 text-xs text-[#334155] border-l-2 border-[#059669] pl-3 ml-1">
-              <li><strong>เดิน 2–5 นาที:</strong> ออกจากบ้านไปยังสถานี <span class="font-num font-semibold">JR Jujo</span></li>
-              <li><strong>ต่อที่ 1 (11 นาที):</strong> นั่ง <span class="font-num font-semibold">JR Saikyo Line</span> วิ่งตรงถึง <span class="font-num font-semibold">JR Shinjuku</span></li>
-              <li><strong>ต่อที่ 2 (~1 ชม. 55 นาที):</strong> นั่งขบวน <span class="font-num font-semibold">Limited Express Fuji Excursion</span> ผ่าน Otsuki ลง <span class="font-num font-semibold">Shimoyoshida</span> (เจดีย์แดง) และ <span class="font-num font-semibold">Kawaguchiko</span></li>
-            </ol>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-[#E2E8F0] text-[11.5px] text-[#047857] bg-[#ECFDF5]/70 rounded-lg p-2.5">
-            <strong>หมายเหตุ:</strong> รถไฟฟูจิรวมใน JR Pass 100% (รวมช่วงสาย Fujikyuko) ยกเว้นรถบัส Red Line รอบทะเลสาบใช้ <strong>IC Card (~¥1,500)</strong>
-          </div>
-        </article>
-
-        <!-- Card D: Day 6 (Pass 3/3 - Tokyo Disneyland) -->
-        <article data-card="day6" class="route-detail-card bg-white rounded-2xl border-2 border-[#EA580C]/40 p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">JR Pass วันที่ 3 / 3</span>
-              <span class="font-num text-xs font-bold text-[#EA580C]">อ. 2 มี.ค. 2027</span>
-            </div>
-            <h3 class="text-base font-bold text-[#0F172A]">Day 6 · Tokyo Disneyland</h3>
-            <div class="mt-2 inline-flex items-center gap-1.5 bg-[#FFF7ED] text-[#C2410C] text-xs font-bold px-2.5 py-1 rounded-lg">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>~50 นาที / เที่ยว (ไป–กลับ ~1 ชม. 40 นาที)</span>
-            </div>
-
-            <ol class="mt-3.5 space-y-2 text-xs text-[#334155] border-l-2 border-[#EA580C] pl-3 ml-1">
-              <li><strong>เดิน 3–5 นาที:</strong> ออกจากบ้านไปยังสถานี <span class="font-num font-semibold">JR Higashi-Jujo</span></li>
-              <li><strong>ต่อที่ 1 (23 นาที):</strong> นั่ง <span class="font-num font-semibold">JR Keihin-Tohoku Line</span> ตรงลง <span class="font-num font-semibold">JR Tokyo Station</span></li>
-              <li><strong>ต่อที่ 2 (15 นาที):</strong> เดินเปลี่ยนชานชาลาขึ้นสาย <span class="font-num font-semibold">JR Keiyo Line</span> ลงสถานี <span class="font-num font-semibold">JR Maihama</span> หน้าสวนสนุก</li>
-            </ol>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-[#E2E8F0] text-[11.5px] text-[#C2410C] bg-[#FFF7ED] rounded-lg p-2.5">
-            <strong>ความคุ้มค่า:</strong> เดินทางไป–กลับใกล้มาก ไม่ต้องรีบตื่นเช้ามืดเกินไป และใช้ JR Pass แตะเข้า–ออกฟรีตลอดสาย
-          </div>
-        </article>
-      </div>
-
-      <!-- Card E: Non-Pass Days (Day 3 Check-in & Day 7 Return via IC Card) -->
-      <article data-card="nonpass" class="route-detail-card bg-white rounded-2xl border border-[#CBD5E1] p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#475569] text-white flex items-center justify-center shrink-0">
-              <i data-lucide="credit-card" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-[#1E293B]">วันก่อนเปิดใช้ &amp; วันหลังบัตรหมดอายุ (ใช้บัตร IC Card)</h3>
-              <p class="text-xs text-[#64748B]">วันเข้าที่พักโตเกียว (Day 3) และวันเดินทางกลับสนามบินนาริตะ (Day 7)</p>
-            </div>
-          </div>
-          <span class="bg-[#F1F5F9] text-[#475569] text-xs font-bold px-3 py-1 rounded-full">จ่ายผ่าน IC Card</span>
+          <span class="font-num text-xs font-extrabold bg-orange-50 text-[#C2410C] border border-orange-200 px-3.5 py-1.5 rounded-full">
+            รถไฟรวมใน JR Pass 100%
+          </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-4 text-xs sm:text-[13px]">
-          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-[#0F172A]">Day 3 (ส. 27 ก.พ.) · เข้าที่พักจากโอซาก้า</span>
-              <span class="font-num font-bold text-[#475569]">~28 นาที (¥230)</span>
-            </div>
-            <p class="text-[#475569] leading-relaxed">
-              นั่งชินคันเซ็นจาก Osaka ถึง <span class="font-num font-semibold">JR Tokyo Station</span> → แวะแลกบัตรแข็ง JR Pass (ตั้งวันเริ่มใช้เป็น 28 ก.พ.) → นั่ง <span class="font-num font-semibold">JR Keihin-Tohoku Line</span> (23 นาที · ¥230) ลง <span class="font-num font-semibold">JR Higashi-Jujo</span> → เดิน 3–5 นาทีเข้าที่พัก
-            </p>
+        <!-- Distance & 3 Reasons Box -->
+        <div class="mt-4 bg-orange-50/75 border border-orange-200 rounded-2xl p-4">
+          <div class="text-xs sm:text-[13px] font-extrabold text-[#9A3412] mb-2">
+            นั่งรถไฟ ~2 ชม. จริง (ห่างโตเกียว ~110 กม.) &amp; 3 เหตุผลหลักที่ควรออกรอบเช้าสุด 07:30 น. จาก Shinjuku:
           </div>
-          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-[#0F172A]">Day 7 (พ. 3 มี.ค.) · เช็กเอาต์ → สนามบิน NRT</span>
-              <span class="font-num font-bold text-[#475569]">10 + 36 นาที (¥2,760)</span>
+          <ol class="space-y-1.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed list-decimal list-inside">
+            <li><strong>โอกาสเห็นฟูจิเต็มตาสูงสุด:</strong> ช่วงเช้า <span class="font-num font-bold">09:00 – 11:30 น.</span> ฟ้าใสสุดก่อนเมฆช่วงบ่ายลอยมาบังยอดเขา</li>
+            <li><strong>ถึงเจดีย์แดง Chureito Pagoda ก่อนทัวร์ลง:</strong> ถึงสถานี <span class="font-num font-bold">Shimoyoshida 09:13 น.</span> เดินขึ้นบันได 398 ขั้นคนยังไม่แน่น</li>
+            <li><strong>ได้รอบรถไฟตรงทั้งขาไป–ขากลับ:</strong> ขบวน <em>All-Reserved Seat</em> ใช้ JR Pass จองที่นั่งฟรี รอบขากลับ (<span class="font-num font-bold">15:03 / 16:51 / 17:36 น.</span>) มักเต็มเร็ว</li>
+          </ol>
+        </div>
+
+        <!-- Morning Timeline -->
+        <ol class="mt-5 space-y-2.5 text-xs sm:text-[13.5px] text-slate-700 border-l-2 border-[#F97316] pl-4 ml-1 leading-relaxed">
+          <li><strong class="font-num text-[#0F172A]">06:50 น.</strong> ออกจากบ้าน <strong>Kimiko Jujo House</strong> เดิน 2–5 นาทีไปสถานี <strong>JR Jujo</strong></li>
+          <li><strong class="font-num text-[#0F172A]">07:00 – 07:11 น.</strong> ขึ้นสาย <span class="font-num font-bold text-[#059669]">JR Saikyo Line</span> วิ่งตรงถึง <strong>JR Shinjuku</strong> <em>(11 นาที)</em> → เดินเปลี่ยนชานชาลา <strong>9 / 10</strong> <em>(19 นาที)</em></li>
+          <li><strong class="font-num text-[#0F172A]">07:30 – 09:13 น.</strong> นั่ง <span class="font-num font-bold text-[#EA580C]">Fuji Excursion 3</span> ถึงสถานี <strong>Shimoyoshida</strong> <em>(1 ชม. 43 นาที · เจดีย์แดง)</em> หรือสุดสาย <strong>Kawaguchiko</strong> เวลา <strong class="font-num">09:25 น.</strong> <em>(1 ชม. 55 นาที · รวมจากหน้าบ้าน ~2 ชม. 35 นาที)</em></li>
+          <li><strong>หมายเหตุ:</strong> รถบัส Red Line รอบทะเลสาบใช้ <strong>IC Card (~¥1,500)</strong></li>
+        </ol>
+
+        <!-- Interactive Mt. Fuji Photo Angle Voter (Plans A / B / C) -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+                โหวตเลือกมุมถ่ายรูปภูเขาไฟฟูจิ (กดเลือกแผนที่กลุ่มชอบ บันทึกอัตโนมัติ)
+              </h4>
+              <p class="text-[11.5px] text-slate-500">เลือกได้ 3 สไตล์ตามความชอบของเพื่อนในทริป</p>
             </div>
-            <p class="text-[#475569] leading-relaxed">
-              เดิน 3–5 นาทีไป <span class="font-num font-semibold">JR Higashi-Jujo</span> → นั่งตรง <strong>10 นาที</strong> (¥180) ลง <span class="font-num font-semibold">Nippori</span> ฝากกระเป๋าใหญ่ในล็อกเกอร์ → เที่ยววัด Asakusa → กลับมาขึ้น <span class="font-num font-semibold">Keisei Skyliner</span> (36 นาที · ¥2,580) ถึง <span class="font-num font-semibold">Narita Airport (NRT)</span>
-            </p>
+            <span id="fuji-vote-status" class="font-num text-xs font-extrabold bg-orange-50 border border-orange-200 text-[#C2410C] px-3 py-1.5 rounded-xl">
+              แผนที่เลือกไว้: แผน A (แนะนำ)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Plan A -->
+            <div id="fuji-plan-card-A" class="fuji-plan-box bg-white rounded-2xl border-2 border-[#F97316] p-4 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="bg-[#F97316] text-white text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full">★ แนะนำ</span>
+                  <span class="font-num text-xs font-extrabold text-[#EA580C]">แผน A</span>
+                </div>
+                <h5 class="text-sm font-extrabold text-[#0F172A]">เจดีย์แดง Chureito + Oishi Park + Lawson/ถนนนาฬิกา</h5>
+                <ul class="mt-2.5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                  <li>• <strong>เช้า:</strong> เจดีย์แดง <strong>Chureito Pagoda</strong> + ถนนนาฬิกา <strong>Hikawa</strong></li>
+                  <li>• <strong>เที่ยง:</strong> จุดถ่ายรูป <strong>Lawson Kawaguchiko</strong></li>
+                  <li>• <strong>บ่าย:</strong> สวนริมทะเลสาบ <strong>Oishi Park</strong> วิวฟูจิเต็มตา</li>
+                </ul>
+              </div>
+              <button type="button" data-plan="A" class="fuji-vote-btn mt-4 w-full py-2.5 rounded-xl text-xs font-extrabold bg-[#F97316] text-white shadow-2xs transition">
+                ✓ เลือกแผน A ไว้แล้ว
+              </button>
+            </div>
+
+            <!-- Plan B -->
+            <div id="fuji-plan-card-B" class="fuji-plan-box bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="bg-sky-100 text-sky-800 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full">ชิลล์วิวทะเลสาบ</span>
+                  <span class="font-num text-xs font-extrabold text-sky-700">แผน B</span>
+                </div>
+                <h5 class="text-sm font-extrabold text-[#0F172A]">กระเช้า Ropeway + ล่องเรือ + Oishi Park</h5>
+                <ul class="mt-2.5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                  <li>• <strong>เช้า:</strong> นั่งสุดสายลง <strong>Kawaguchiko</strong> (ไม่ต้องเดินขึ้นบันได 398 ขั้น)</li>
+                  <li>• <strong>สาย–เที่ยง:</strong> ขึ้นกระเช้า <strong>Panoramic Ropeway</strong> &amp; ล่องเรือทะเลสาบ</li>
+                  <li>• <strong>บ่าย:</strong> นั่งบัส Red Line ไปคาเฟ่และสวน <strong>Oishi Park</strong></li>
+                </ul>
+              </div>
+              <button type="button" data-plan="B" class="fuji-vote-btn mt-4 w-full py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                กดเลือกแผน B
+              </button>
+            </div>
+
+            <!-- Plan C -->
+            <div id="fuji-plan-card-C" class="fuji-plan-box bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full">สายสตรีท &amp; หมู่บ้านน้ำใส</span>
+                  <span class="font-num text-xs font-extrabold text-emerald-700">แผน C</span>
+                </div>
+                <h5 class="text-sm font-extrabold text-[#0F172A]">เจดีย์แดง + ถนน Honcho + Oshino Hakkai</h5>
+                <ul class="mt-2.5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                  <li>• <strong>เช้า:</strong> เจดีย์แดง <strong>Chureito Pagoda</strong> → เดินลงถนน <strong>Honcho Street</strong></li>
+                  <li>• <strong>เที่ยง–บ่าย:</strong> นั่งรถบัสต่อไปหมู่บ้านน้ำใส <strong>Oshino Hakkai</strong></li>
+                  <li>• <strong>เย็น:</strong> กลับมาขึ้นรถไฟขากลับที่สถานี Kawaguchiko</li>
+                </ul>
+              </div>
+              <button type="button" data-plan="C" class="fuji-vote-btn mt-4 w-full py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                กดเลือกแผน C
+              </button>
+            </div>
           </div>
         </div>
       </article>
+
+      <!-- DAY 6 CARD (PASS 3/3: TOKYO DISNEYLAND) -->
+      <article data-day-card="day6" class="day-detail-card bg-white rounded-3xl border-2 border-[#E11D48]/40 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="bg-[#E11D48] text-white font-num text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                JR Pass วันที่ 3 / 3
+              </span>
+              <span class="font-num text-xs font-extrabold text-[#E11D48]">DAY 6 · อังคาร 2 มี.ค. 2027</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#0F172A]">
+              Tokyo Disneyland เต็มวัน (เดินทาง ~50 นาที/เที่ยว · ไป–กลับ ~1 ชม. 40 นาที)
+            </h3>
+          </div>
+          <span class="font-num text-xs font-extrabold bg-rose-50 text-[#BE123C] border border-rose-200 px-3.5 py-1.5 rounded-full">
+            ใช้ JR Pass ฟรีตลอดสาย
+          </span>
+        </div>
+
+        <p class="mt-4 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+          <strong>เส้นทางไป–กลับ:</strong> เดิน <strong>3–5 นาที</strong> จากบ้านพักไปสถานี <strong>JR Higashi-Jujo</strong> → นั่ง <span class="font-num font-bold text-[#0EA5E9]">JR Keihin-Tohoku Line</span> (<strong>23 นาที</strong>) → ลง <strong>JR Tokyo Station</strong> → เปลี่ยนสาย <span class="font-num font-bold text-[#E11D48]">JR Keiyo Line</span> (<strong>15 นาที</strong>) → ลงสถานี <strong>JR Maihama</strong> หน้าสวนสนุก <em>(ใช้ JR Pass แตะเข้า–ออกฟรีตลอดสาย)</em>
+        </p>
+      </article>
+
+      <!-- DAY 3 & DAY 7 GRID (IC CARD ROUTES) -->
+      <div data-day-card="ic" class="day-detail-card grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Day 3 -->
+        <article class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="font-num text-xs font-extrabold text-slate-500">DAY 3 · เสาร์ 27 ก.พ. 2027</span>
+            <span class="font-num text-xs font-extrabold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">IC Card (¥230)</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A] mt-2">
+            วันเข้าโตเกียว &amp; แลกบัตรแข็ง JR Pass
+          </h3>
+          <ol class="mt-3.5 space-y-2 text-xs sm:text-[13px] text-slate-700 border-l-2 border-slate-400 pl-3.5 ml-1 leading-relaxed">
+            <li><strong class="font-num">Shinkansen Nozomi 18 (11:00 น.)</strong> ถึง <strong>Tokyo Sta. (~13:30 น.)</strong></li>
+            <li>แวะศูนย์ JR East <strong>แลกบัตรแข็ง JR TOKYO Wide Pass</strong> + <strong>จองที่นั่ง Fuji Excursion</strong> ล่วงหน้าทั้ง 4 คน</li>
+            <li>นั่ง <span class="font-num font-bold text-[#0EA5E9]">JR Keihin-Tohoku</span> (<strong class="font-num">23 นาที · ¥230</strong>) ลง <strong>Higashi-Jujo</strong> เดินเข้าที่พัก <strong>Kimiko Jujo House</strong> <em>(เช็กอินก่อน 22:00 น.)</em></li>
+          </ol>
+        </article>
+
+        <!-- Day 7 -->
+        <article class="bg-white rounded-3xl border-2 border-[#4F46E5]/35 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="font-num text-xs font-extrabold text-[#4F46E5]">DAY 7 · พุธ 3 มี.ค. 2027</span>
+            <span class="font-num text-xs font-extrabold bg-indigo-50 text-[#3730A3] px-3 py-1 rounded-full">IC Card (¥180 + ¥2,580)</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A] mt-2">
+            วันกลับสนามบินนาริตะ (ฝากกระเป๋า Nippori → Asakusa)
+          </h3>
+          <ol class="mt-3.5 space-y-2 text-xs sm:text-[13px] text-slate-700 border-l-2 border-[#4F46E5] pl-3.5 ml-1 leading-relaxed">
+            <li><strong class="font-num">09:30 น.</strong> เช็กเอาต์ → เดินไป <strong>JR Higashi-Jujo</strong> นั่งตรงไป <strong>Nippori</strong> (<strong class="font-num">10 นาที · ¥180</strong>) ฝากกระเป๋าตู้ล็อกเกอร์ฝั่ง <strong>Keisei Nippori</strong></li>
+            <li><strong class="font-num">10:35 – 15:00 น.</strong> เที่ยววัด <strong>Senso-ji (Asakusa)</strong> &amp; <strong>Tokyo Skytree</strong></li>
+            <li><strong class="font-num">16:00 – 16:36 น.</strong> นั่ง <span class="font-num font-bold text-[#4F46E5]">Keisei Skyliner</span> (<strong class="font-num">36 นาที · ¥2,580</strong>) ถึง <strong>สนามบินนาริตะ Terminal 1</strong> → บินกลับ <strong class="font-num">VZ833 (19:00 น.)</strong> ถึงสุวรรณภูมิ <strong class="font-num">00:25 น.</strong> เช้า พฤ. 4 มี.ค. 2027</li>
+          </ol>
+        </article>
+      </div>
+
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-[#E2E8F0] py-4 px-4 mt-8">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#64748B]">
-      <div>Kimiko Jujo House (Kita City, Tokyo) · JR TOKYO Wide Pass Route Guide</div>
-      <div class="font-num">JAPAN WINTER TRIP 2027 · 4 Travelers</div>
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div><strong>Kimiko Jujo House (Kita City, Tokyo)</strong> · Tokyo Rail &amp; JR TOKYO Wide Pass 3-Day Guide</div>
+      <a href="https://komorebi-8888.github.io/JAPAN-WINTER-TRIP-2027/" class="font-bold text-[#0F172A] hover:underline">
+        ← กลับหน้าแพลนหลัก (JAPAN-WINTER-TRIP-2027)
+      </a>
     </div>
   </footer>
 
-  <!-- Interactive Filter Logic -->
+  <!-- INTERACTIVE JAVASCRIPT -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) {
         lucide.createIcons();
       }
 
-      const tabs = document.querySelectorAll('.route-tab');
-      const svgGroups = {
-        hub: document.getElementById('svg-hub'),
-        day4: document.getElementById('svg-day4'),
-        day5: document.getElementById('svg-day5'),
-        day6: document.getElementById('svg-day6'),
-        nonpass: document.getElementById('svg-nonpass')
+      // 1. Station Pop-up Data & Click Handler
+      const stationData = {
+        home: {
+          badge: 'ACCOMMODATION · BASE CAMP',
+          title: 'Kimiko Jujo House (Kita City)',
+          desc: 'บ้านพักทั้งหลัง 3 ห้องนอน 2 ห้องน้ำ พัก 4 คืน (27 ก.พ. – 3 มี.ค. 2027) เดินไปสถานี JR Jujo ได้ใน 2–5 นาที และ JR Higashi-Jujo ใน 3–5 นาที',
+          meta: 'เช็กอินก่อน 22:00 น. · ใกล้ถนนคนเดิน Jujo Ginza'
+        },
+        jujo: {
+          badge: 'JR SAIKYO LINE [JA]',
+          title: 'สถานี JR Jujo (ฝั่งตะวันตก)',
+          desc: 'เดินจากที่พักเพียง 2–5 นาที ใช้ขึ้นเหนือไปต่อชินคันเซ็นที่ Omiya (ไป GALA Yuzawa) หรือลงใต้ไปต่อรถไฟฟูจิที่ Shinjuku',
+          meta: 'เดิน 2–5 นาที · ใช้ JR Pass ฟรี (28 ก.พ.–2 มี.ค.)'
+        },
+        higashi_jujo: {
+          badge: 'JR KEIHIN-TOHOKU LINE [JK]',
+          title: 'สถานี JR Higashi-Jujo (ฝั่งตะวันออก)',
+          desc: 'เดินจากที่พัก 3–5 นาที ใช้วิ่งตรงเข้ากลางเมืองผ่าน Nippori (10 น.), Ueno (15 น.) และ Tokyo Station (23 น.) เพื่อต่อไป Disneyland',
+          meta: 'เดิน 3–5 นาที · เชื่อมสายหลักเข้าเมือง'
+        },
+        omiya: {
+          badge: 'DAY 4 TRANSFER · SHINKANSEN HUB',
+          title: 'JR Omiya Station',
+          desc: 'นั่ง JR Saikyo จาก JR Jujo มาลงที่นี่ใน 24 นาที (07:45 – 08:09 น.) แล้วเดินขึ้นชานชาลาชินคันเซ็น Joetsu Shinkansen ไป GALA Yuzawa',
+          meta: 'เปลี่ยนขบวน 16 นาที · ฟรี JR Pass'
+        },
+        gala: {
+          badge: 'DAY 4 · JR PASS DAY 1/3',
+          title: 'GALA Yuzawa Snow Resort',
+          desc: 'นั่ง Joetsu Shinkansen (Tanigawa) จาก Omiya 45–50 นาที ถึงหน้าลานสกี 09:12 น. เล่นหิมะ ขึ้นกระเช้า Diligence ~4 ชม. 15 น. บ่ายกลับลง Ueno',
+          meta: 'รวมเดินทาง ~1 ชม. 15 น. · ฟรี JR Pass 100%'
+        },
+        ueno_akiba: {
+          badge: 'DAY 4 AFTERNOON · SHOPPING & ANIME',
+          title: 'Ueno / Ameyoko & Akihabara',
+          desc: 'ขากลับจาก GALA ลงชินคันเซ็นที่ Ueno (~15:30 น.) เดินตลาด Ameyoko & ตึกม่วง Takeya แล้วนั่ง JR Yamanote ต่อ 4 นาทีไป Akihabara',
+          meta: 'แวะเที่ยวช่วงบ่าย–ค่ำ · ฟรี JR Pass'
+        },
+        shinjuku: {
+          badge: 'DAY 5 TRANSFER · CHUO LINE',
+          title: 'JR Shinjuku Station (ชานชาลา 9–10)',
+          desc: 'นั่ง JR Saikyo จาก JR Jujo มาลง Shinjuku แค่ 11 นาที (07:00 – 07:11 น.) เพื่อขึ้นขบวนด่วนพิเศษ Fuji Excursion 3 รอบเช้าสุด 07:30 น.',
+          meta: 'ออกเช้าสุด 07:30 น. · จองที่นั่งฟรีด้วย JR Pass'
+        },
+        fuji: {
+          badge: 'DAY 5 · JR PASS DAY 2/3',
+          title: 'Shimoyoshida & Kawaguchiko (Mt. Fuji)',
+          desc: 'ถึง Shimoyoshida (เจดีย์แดง) 09:13 น. หรือสุดสาย Kawaguchiko 09:25 น. รวมเดินทางจากหน้าบ้าน ~2 ชม. 35 น. รถบัส Red Line ใช้ IC Card (~¥1,500)',
+          meta: 'รถไฟรวมใน JR Pass 100% (ถึงฟูจิยามาเนะ)'
+        },
+        tokyo: {
+          badge: 'MAIN HUB · DAY 3 & DAY 6',
+          title: 'JR Tokyo Station',
+          desc: 'Day 3: จุดลงชินคันเซ็นจากโอซาก้าและแลกบัตรแข็ง JR Pass | Day 6: จุดเปลี่ยนจากสาย Keihin-Tohoku ไปสาย JR Keiyo (15 น.) สู่ Disneyland',
+          meta: 'ศูนย์แลก JR Pass & จุดต่อสาย Keiyo'
+        },
+        disney: {
+          badge: 'DAY 6 · JR PASS DAY 3/3',
+          title: 'Tokyo Disneyland (JR Maihama)',
+          desc: 'เดินทางจากที่พัก ~50 นาที/เที่ยว (เดิน 3–5 น. → Keihin-Tohoku 23 น. → Keiyo Line 15 น.) ไป–กลับรวม ~1 ชม. 40 น.',
+          meta: 'ใช้ JR Pass แตะเข้า–ออกฟรี 100%'
+        },
+        nippori: {
+          badge: 'DAY 7 LUGGAGE & TRANSFER',
+          title: 'Nippori Station (Keisei & JR)',
+          desc: 'Day 7 นั่งตรงจาก JR Higashi-Jujo แค่ 10 นาที (¥180) ฝากกระเป๋าใบใหญ่ที่ตู้ล็อกเกอร์ฝั่ง Keisei Nippori ก่อนไปเที่ยว Asakusa',
+          meta: 'ค่ารถไฟ ¥180 (IC Card) · จุดขึ้น Skyliner'
+        },
+        narita: {
+          badge: 'DAY 7 · RETURN FLIGHT VZ833',
+          title: 'Narita International Airport (T1)',
+          desc: 'ขึ้น Keisei Skyliner จาก Nippori (16:00 – 16:36 น. · 36 นาที · ¥2,580 IC Card) ถึงสนามบินก่อนเครื่อง Thai Vietjet VZ833 ออก 19:00 น.',
+          meta: 'ถึงสุวรรณภูมิ 00:25 น. เช้า พฤ. 4 มี.ค. 2027'
+        }
       };
-      const detailCards = document.querySelectorAll('.route-detail-card');
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const selected = tab.getAttribute('data-route');
+      const popup = document.getElementById('station-popup');
+      const popupBadge = document.getElementById('popup-badge');
+      const popupTitle = document.getElementById('popup-title');
+      const popupDesc = document.getElementById('popup-desc');
+      const popupMeta = document.getElementById('popup-meta');
+      const closePopupBtn = document.getElementById('close-popup-btn');
 
-          // Update Tab Styling
-          tabs.forEach((t) => {
-            t.classList.remove('active', 'bg-white', 'text-[#1B365D]', 'font-bold', 'shadow-sm');
-            t.classList.add('text-[#E2E8F0]', 'font-semibold', 'hover:bg-white/15');
-          });
-          tab.classList.add('active', 'bg-white', 'text-[#1B365D]', 'font-bold', 'shadow-sm');
-          tab.classList.remove('text-[#E2E8F0]', 'font-semibold', 'hover:bg-white/15');
+      document.querySelectorAll('.station-hotspot').forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = node.getAttribute('data-station');
+          const info = stationData[key];
+          if (!info || !popup) return;
 
-          // Update SVG Map Highlighting
-          Object.keys(svgGroups).forEach((key) => {
-            const el = svgGroups[key];
-            if (!el) return;
-            if (selected === 'all') {
-              el.classList.remove('dimmed');
-              el.classList.add('highlighted');
-            } else if (selected === 'hub') {
-              if (key === 'hub') {
-                el.classList.remove('dimmed');
-                el.classList.add('highlighted');
-              } else {
-                el.classList.add('dimmed');
-                el.classList.remove('highlighted');
-              }
+          popupBadge.textContent = info.badge;
+          popupTitle.textContent = info.title;
+          popupDesc.textContent = info.desc;
+          popupMeta.textContent = info.meta;
+          popup.classList.remove('hidden');
+        });
+      });
+
+      if (closePopupBtn && popup) {
+        closePopupBtn.addEventListener('click', () => {
+          popup.classList.add('hidden');
+        });
+      }
+
+      // 2. Interactive Map & Day Card Filter
+      const filterBtns = document.querySelectorAll('.map-filter-btn');
+      const routeGroups = {
+        day4: document.getElementById('route-group-day4'),
+        day5: document.getElementById('route-group-day5'),
+        day6: document.getElementById('route-group-day6'),
+        ic: document.getElementById('route-group-ic')
+      };
+      const dayCards = document.querySelectorAll('.day-detail-card');
+      const filterCaption = document.getElementById('active-filter-caption');
+
+      const captionTexts = {
+        all: 'กำลังแสดง: เส้นทางทั้งหมด',
+        day4: 'กำลังแสดง: Day 4 · GALA Yuzawa + Ueno/Akiba (Pass 1/3)',
+        day5: 'กำลังแสดง: Day 5 · Mt. Fuji & Kawaguchiko (Pass 2/3)',
+        day6: 'กำลังแสดง: Day 6 · Tokyo Disneyland (Pass 3/3)',
+        ic: 'กำลังแสดง: Day 3 & Day 7 · เข้าเมือง & กลับสนามบิน (IC Card)'
+      };
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-filter');
+
+          // Reset all filter button styles
+          filterBtns.forEach((b) => {
+            const bMode = b.getAttribute('data-filter');
+            if (bMode === 'all') {
+              b.className = 'map-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition';
             } else {
-              if (key === selected || key === 'hub') {
-                el.classList.remove('dimmed');
-                el.classList.add('highlighted');
-              } else {
-                el.classList.add('dimmed');
-                el.classList.remove('highlighted');
-              }
+              b.className = 'map-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition';
             }
           });
 
-          // Filter Detail Cards below map
-          detailCards.forEach((card) => {
-            const cardType = card.getAttribute('data-card');
-            if (selected === 'all') {
+          // Highlight active button
+          if (mode === 'all') {
+            btn.className = 'map-filter-btn active px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0F172A] text-white shadow-sm transition';
+          } else {
+            btn.className = 'map-filter-btn active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0F172A] text-white shadow-sm transition';
+          }
+
+          // Update SVG layer opacity
+          Object.keys(routeGroups).forEach((key) => {
+            const grp = routeGroups[key];
+            if (!grp) return;
+            if (mode === 'all' || mode === key) {
+              grp.classList.remove('dimmed');
+              grp.classList.add('active-route');
+            } else {
+              grp.classList.add('dimmed');
+              grp.classList.remove('active-route');
+            }
+          });
+
+          // Show/Hide matching timeline cards
+          dayCards.forEach((card) => {
+            const cardKey = card.getAttribute('data-day-card');
+            if (mode === 'all' || mode === cardKey) {
               card.style.display = '';
-            } else if (selected === 'hub') {
-              card.style.display = cardType === 'hub' ? '' : 'none';
             } else {
-              card.style.display = (cardType === selected || cardType === 'hub') ? '' : 'none';
+              card.style.display = 'none';
             }
           });
+
+          if (filterCaption && captionTexts[mode]) {
+            filterCaption.textContent = captionTexts[mode];
+          }
+        });
+      });
+
+      // 3. Interactive Mt. Fuji Photo Angle Voter (LocalStorage)
+      const FUJI_STORAGE_KEY = 'japan2027_tokyo_fuji_angle_vote';
+      const planLabels = {
+        A: 'แผน A (แนะนำ · เจดีย์แดง + Oishi Park + Lawson)',
+        B: 'แผน B (ชิลล์วิวทะเลสาบ · กระเช้า + ล่องเรือ + Oishi Park)',
+        C: 'แผน C (สายสตรีท & หมู่บ้านน้ำใส · เจดีย์แดง + Honcho + Oshino Hakkai)'
+      };
+
+      let currentPlan = 'A';
+      try {
+        const savedPlan = localStorage.getItem(FUJI_STORAGE_KEY);
+        if (savedPlan && planLabels[savedPlan]) {
+          currentPlan = savedPlan;
+        }
+      } catch (e) {}
+
+      const voteStatusEl = document.getElementById('fuji-vote-status');
+      const planBoxes = {
+        A: document.getElementById('fuji-plan-card-A'),
+        B: document.getElementById('fuji-plan-card-B'),
+        C: document.getElementById('fuji-plan-card-C')
+      };
+      const voteBtns = document.querySelectorAll('.fuji-vote-btn');
+
+      function applyFujiVote(plan) {
+        currentPlan = plan;
+        try {
+          localStorage.setItem(FUJI_STORAGE_KEY, plan);
+        } catch (e) {}
+
+        if (voteStatusEl) {
+          voteStatusEl.textContent = `แผนที่เลือกไว้: ${planLabels[plan]}`;
+        }
+
+        Object.keys(planBoxes).forEach((k) => {
+          const box = planBoxes[k];
+          if (!box) return;
+          if (k === plan) {
+            box.classList.remove('border', 'border-slate-200');
+            box.classList.add('border-2', 'border-[#F97316]', 'ring-2', 'ring-orange-500/15');
+          } else {
+            box.classList.remove('border-2', 'border-[#F97316]', 'ring-2', 'ring-orange-500/15');
+            box.classList.add('border', 'border-slate-200');
+          }
+        });
+
+        voteBtns.forEach((b) => {
+          const p = b.getAttribute('data-plan');
+          if (p === plan) {
+            b.className = 'fuji-vote-btn mt-4 w-full py-2.5 rounded-xl text-xs font-extrabold bg-[#F97316] text-white shadow-2xs transition';
+            b.textContent = `✓ เลือกแผน ${p} ไว้แล้ว`;
+          } else {
+            b.className = 'fuji-vote-btn mt-4 w-full py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+            b.textContent = `กดเลือกแผน ${p}`;
+          }
+        });
+      }
+
+      applyFujiVote(currentPlan);
+
+      voteBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFujiVote(btn.getAttribute('data-plan'));
         });
       });
     });
